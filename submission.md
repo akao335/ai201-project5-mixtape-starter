@@ -73,3 +73,7 @@ Where I had to double check Claude: it initially reasoned about the streak/feed 
 **The root cause:** The outer join to `song_tags` produces one result row per matching tag, not one row per song — a many-to-many join without aggregation always multiplies rows this way. The join was also unnecessary in the first place, since the function doesn't filter by tag, and `Song.to_dict()` already loads tags separately through the model's own `tags` relationship.
 
 **My fix and side-effect check:** Removed the `.outerjoin(song_tags, ...)` clause entirely, querying `Song` directly with the same title/artist `ilike` filter. Re-ran the reproduction: "Anthem" now returns Crown Heights Anthem exactly once. Confirmed songs with zero tags (e.g. Midnight Drive) still appear in search results and still have a correctly populated `tags: []` field via the relationship in `to_dict()`.
+
+## Commit History
+
+![alt text](image-1.png)
